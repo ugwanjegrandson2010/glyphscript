@@ -12,6 +12,7 @@ This directory contains the prerequisite documents for executing the three Glyph
 - [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md) — decisions needed before or during implementation.
 - [`M0_FOUNDATIONS.md`](M0_FOUNDATIONS.md) — implemented M0 foundations, canonical decisions, fixtures, and verification.
 - [`M1_LANGUAGE_SLICE.md`](M1_LANGUAGE_SLICE.md) — implemented parser, rasterizer, composition API, renderer, and limitations.
+- [`M2_CRAFT_SLICE.md`](M2_CRAFT_SLICE.md) — implemented ANSI/Unicode profiles, width fallback, calibration hook, diff comparator, and animation model.
 
 ## How to use this package
 

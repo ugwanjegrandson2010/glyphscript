@@ -93,6 +93,6 @@ PYTHONPATH=src python3 -m glyphscript demo
 
 The parser, rasterizer, composition API, and ASCII renderer are now implemented in M1. See `M1_LANGUAGE_SLICE.md`. M0 remains the canonicalization, hashing, immutable model, fixtures, CLI validation, and test foundation that M1 consumes.
 
-Still not implemented: ANSI/Unicode color rendering, glyph calibration, animation, the provenance object store/commit/rebuild workflow, evaluation benchmarks, and usability studies.
+Still not implemented: terminal diff streaming, real font-raster calibration, animation playback, the provenance object store/commit/rebuild workflow, evaluation benchmarks, and usability studies. ANSI/Unicode rendering, width-aware fallback, the calibration hook, and the animation model are implemented in M2.
 
 M1 should consume these foundations without changing the canonical schemas unless a documented decision requires it.

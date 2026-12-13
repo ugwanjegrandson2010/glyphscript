@@ -77,14 +77,14 @@ Exit: small examples render deterministically; malformed inputs produce useful e
 
 ### M2: Craft slice
 
-- [ ] ASCII and ANSI/Unicode profiles.
-- [ ] Monochrome/non-TTY fallback.
-- [ ] Width-aware cell measurement.
-- [ ] Glyph calibration hook and recorded profile.
-- [ ] Diff renderer or frame comparator.
-- [ ] Animation model, even if only a static demonstration.
+- [x] ASCII and ANSI/Unicode profiles.
+- [x] Monochrome/non-TTY fallback.
+- [x] Width-aware cell measurement.
+- [x] Glyph calibration hook and recorded profile.
+- [x] Diff comparator and animation model.
+- [x] Tests for ANSI/Unicode output, width fallbacks, calibration, differencing, and animation.
 
-Exit: outputs are deterministic for fixed profiles; fallbacks and diff behavior are tested.
+Exit: outputs are deterministic for fixed profiles; fallbacks and diff behavior are tested. M2 is implemented with 93 passing tests; see `docs/M2_CRAFT_SLICE.md`. ANSI optimization, terminal diff streaming, real font-raster calibration, and playback remain future work.
 
 ### M3: Provenance slice
 

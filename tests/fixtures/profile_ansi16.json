@@ -1,0 +1,12 @@
+{
+  "format": "glyph-profile",
+  "version": 1,
+  "mode": "ansi",
+  "color": "16",
+  "fit": "contain",
+  "ramp": " .:-=+*#%@",
+  "dither": false,
+  "seed": 0,
+  "font": "built-in-3x5",
+  "cell_aspect": 0.5
+}

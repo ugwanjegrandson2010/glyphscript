@@ -12,7 +12,7 @@ from .canonical import canonical_json, sha256_canonical
 from .engine import evaluate
 from .model import Art, Manifest, Profile
 from .parser import parse_file
-from .render import render_ascii
+from .render import render_ascii, render as render_art
 
 
 def _validate_art(args: argparse.Namespace) -> int:
@@ -76,6 +76,21 @@ def _eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _render_scene(args: argparse.Namespace) -> int:
+    program = parse_file(args.file)
+    art = evaluate(program)
+    profile = Profile.from_dict(load_json(args.profile)) if args.profile else Profile()
+    print(render_art(art, profile, args.ambiguous_width))
+    return 0
+
+
+def _render_art(args: argparse.Namespace) -> int:
+    art = Art.from_dict(load_json(args.file))
+    profile = Profile.from_dict(load_json(args.profile)) if args.profile else Profile()
+    print(render_art(art, profile, args.ambiguous_width))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="glyph", description="GlyphScript foundations")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -114,6 +129,18 @@ def build_parser() -> argparse.ArgumentParser:
     eval_parser = sub.add_parser("eval", help="parse, evaluate, and print canonical art JSON")
     eval_parser.add_argument("file")
     eval_parser.set_defaults(func=_eval)
+
+    render_parser = sub.add_parser("render", help="render a scene with an optional profile")
+    render_parser.add_argument("file")
+    render_parser.add_argument("--profile", help="JSON rendering profile")
+    render_parser.add_argument("--ambiguous-width", type=int, default=1)
+    render_parser.set_defaults(func=_render_scene)
+
+    render_art_parser = sub.add_parser("render-art", help="render an art JSON document with a profile")
+    render_art_parser.add_argument("file")
+    render_art_parser.add_argument("--profile", help="JSON rendering profile")
+    render_art_parser.add_argument("--ambiguous-width", type=int, default=1)
+    render_art_parser.set_defaults(func=_render_art)
 
     return parser
 

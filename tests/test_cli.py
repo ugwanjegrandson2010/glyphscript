@@ -9,6 +9,8 @@ from glyphscript.cli import main
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EXAMPLE = Path(__file__).parents[1] / "examples" / "basic.gs"
+ANSI_PROFILE = FIXTURES / "profile_ansi16.json"
+UNICODE_PROFILE = FIXTURES / "profile_unicode.json"
 
 
 class CliTests(unittest.TestCase):
@@ -66,6 +68,28 @@ class CliTests(unittest.TestCase):
         value = json.loads(out)
         self.assertEqual(value["format"], "glyph-art")
         self.assertEqual((value["width"], value["height"]), (24, 8))
+
+    def test_render_with_ansi_profile(self):
+        code, out, _ = self.run_cli(
+            ["render", str(EXAMPLE), "--profile", str(ANSI_PROFILE)]
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(len(out.splitlines()), 8)
+        self.assertIn("#", out)
+
+    def test_render_art_with_ansi_profile(self):
+        code, out, _ = self.run_cli(
+            ["render-art", str(FIXTURES / "art_styled.json"), "--profile", str(ANSI_PROFILE)]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("\x1b[", out)
+
+    def test_render_with_unicode_profile(self):
+        code, out, _ = self.run_cli(
+            ["render", str(EXAMPLE), "--profile", str(UNICODE_PROFILE)]
+        )
+        self.assertEqual(code, 0)
+        self.assertNotIn("\x1b[", out)
 
     def test_invalid_input(self):
         with tempfile.TemporaryDirectory() as tmp:

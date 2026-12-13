@@ -1,0 +1,16 @@
+{
+  "format": "glyph-art",
+  "version": 1,
+  "width": 4,
+  "height": 2,
+  "cells": [
+    [" ", null],
+    ["#", {"fg": "red"}],
+    ["*", {"bg": "blue", "bold": true}],
+    [" ", null],
+    ["-", {"fg": "#00ff00"}],
+    ["+", {"fg": "#0000ff", "bg": "#ffff00"}],
+    ["x", {"reverse": true}],
+    [" ", null]
+  ]
+}

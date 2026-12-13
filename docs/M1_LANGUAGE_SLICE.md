@@ -79,7 +79,4 @@ make test
 
 ## 7. Next steps
 
-- Add v0.1 composition syntax with named layers.
-- Add ANSI/Unicode rendering profiles and width-aware handling.
-- Add glyph calibration and a richer font format.
-- Integrate with the provenance object store.
+M2 is implemented in `M2_CRAFT_SLICE.md`: ANSI/Unicode profiles, width-aware fallback, a calibration hook, frame differencing, and an animation model. The next milestone is M3 provenance: content-addressed objects, commits/refs/index, manifests, rebuild/verify, and creative-version-control workflows.
