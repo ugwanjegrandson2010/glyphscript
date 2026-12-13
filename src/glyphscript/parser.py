@@ -125,10 +125,11 @@ def _parse_background(line: str, line_number: int) -> Background:
 def _parse_layer(line: str, line_number: int) -> Shape:
     normalized = _normalize(line)
     pairs = _pairs(normalized)
-    kind = normalized.split(None, 1)[0] if normalized.split(None, 1) else ""
-    if kind != "layer":
+    parts = normalized.split(None, 2)
+    if len(parts) < 2 or parts[0] != "layer":
         raise ParseError(line_number, "expected 'layer ...'")
-    if "rect" in normalized.split():
+    kind = parts[1]
+    if kind == "rect":
         return Rect(
             x=_int(pairs, "x", line_number),
             y=_int(pairs, "y", line_number),
@@ -137,7 +138,7 @@ def _parse_layer(line: str, line_number: int) -> Shape:
             fill=_string(pairs, "fill", line_number, "#"),
             line=line_number,
         )
-    if "circle" in normalized.split():
+    if kind == "circle":
         return Circle(
             cx=_int(pairs, "cx", line_number),
             cy=_int(pairs, "cy", line_number),
@@ -145,7 +146,7 @@ def _parse_layer(line: str, line_number: int) -> Shape:
             fill=_string(pairs, "fill", line_number, "#"),
             line=line_number,
         )
-    if "text" in normalized.split():
+    if kind == "text":
         return Text(
             text=_string(pairs, "s", line_number),
             x=_int(pairs, "x", line_number),
