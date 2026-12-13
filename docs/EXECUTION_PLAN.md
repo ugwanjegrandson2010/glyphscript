@@ -1,6 +1,6 @@
 # GlyphScript Execution Plan
 
-Status: prerequisite package for executing the three trees.
+Status: M0 foundations and the M1 language slice are implemented; M2 (craft/rendering profiles) is next.
 
 Companion document: `../glyphscript_research_paper.md`.
 

@@ -89,13 +89,10 @@ PYTHONPATH=src python3 -m glyphscript demo
 - [x] Fixture set created.
 - [x] Repository layout and test conventions established.
 
-## 8. Not implemented yet
+## 8. Superseded by M1
 
-- Language parser or scene syntax.
-- Rasterizer, text fonts, shapes, or composition.
-- Terminal renderer, profiles beyond validation, calibration, or diff rendering.
-- Object store, commits, refs, index, rebuild, or verification.
-- Animation.
-- Evaluation benchmarks or user studies.
+The parser, rasterizer, composition API, and ASCII renderer are now implemented in M1. See `M1_LANGUAGE_SLICE.md`. M0 remains the canonicalization, hashing, immutable model, fixtures, CLI validation, and test foundation that M1 consumes.
+
+Still not implemented: ANSI/Unicode color rendering, glyph calibration, animation, the provenance object store/commit/rebuild workflow, evaluation benchmarks, and usability studies.
 
 M1 should consume these foundations without changing the canonical schemas unless a documented decision requires it.

@@ -66,14 +66,14 @@ Exit: same semantic value hashes the same across runs; fixtures cover ASCII, ANS
 
 ### M1: Language slice
 
-- [ ] Parser for v0 scene syntax.
-- [ ] Rasterizer for background, rectangles, circles, and text with the built-in font.
-- [ ] Composition API: overlay, tile, crop, pad.
-- [ ] Dimension checks and actionable errors.
-- [ ] ASCII renderer.
-- [ ] Tests for composition order, clipping, and determinism.
+- [x] Parser for the v0 scene syntax.
+- [x] Rasterizer for background, rectangles, circles, and text with the built-in font.
+- [x] Composition API: overlay, tile, crop, pad, and flips.
+- [x] Dimension checks and actionable errors.
+- [x] ASCII renderer.
+- [x] Tests for composition order, clipping, and determinism.
 
-Exit: small examples render deterministically; malformed inputs produce useful errors.
+Exit: small examples render deterministically; malformed inputs produce useful errors. M1 is implemented with 66 passing tests; see `docs/M1_LANGUAGE_SLICE.md`. ANSI/Unicode profiles, calibration, animation, and provenance integration remain for later milestones.
 
 ### M2: Craft slice
 

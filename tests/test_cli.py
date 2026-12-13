@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +8,7 @@ from pathlib import Path
 from glyphscript.cli import main
 
 FIXTURES = Path(__file__).parent / "fixtures"
+EXAMPLE = Path(__file__).parents[1] / "examples" / "basic.gs"
 
 
 class CliTests(unittest.TestCase):
@@ -50,6 +52,20 @@ class CliTests(unittest.TestCase):
         code, out, _ = self.run_cli(["demo"])
         self.assertEqual(code, 0)
         self.assertIn('"format":"glyph-art"', out)
+
+    def test_run_example(self):
+        code, out, _ = self.run_cli(["run", str(EXAMPLE)])
+        self.assertEqual(code, 0)
+        self.assertEqual(len(out.splitlines()), 8)
+        self.assertIn("#", out)
+        self.assertIn("@", out)
+
+    def test_eval_example(self):
+        code, out, _ = self.run_cli(["eval", str(EXAMPLE)])
+        self.assertEqual(code, 0)
+        value = json.loads(out)
+        self.assertEqual(value["format"], "glyph-art")
+        self.assertEqual((value["width"], value["height"]), (24, 8))
 
     def test_invalid_input(self):
         with tempfile.TemporaryDirectory() as tmp:

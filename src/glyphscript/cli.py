@@ -9,7 +9,10 @@ from typing import Optional, Sequence
 
 from .artifact import load_json, sha256_file
 from .canonical import canonical_json, sha256_canonical
+from .engine import evaluate
 from .model import Art, Manifest, Profile
+from .parser import parse_file
+from .render import render_ascii
 
 
 def _validate_art(args: argparse.Namespace) -> int:
@@ -59,6 +62,20 @@ def _demo() -> int:
     return 0
 
 
+def _run(args: argparse.Namespace) -> int:
+    program = parse_file(args.file)
+    art = evaluate(program)
+    print(render_ascii(art))
+    return 0
+
+
+def _eval(args: argparse.Namespace) -> int:
+    program = parse_file(args.file)
+    art = evaluate(program)
+    print(canonical_json(art.to_dict()))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="glyph", description="GlyphScript foundations")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -89,6 +106,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     demo = sub.add_parser("demo", help="print a small canonical art document")
     demo.set_defaults(func=lambda args: _demo())
+
+    run = sub.add_parser("run", help="parse, evaluate, and print a scene")
+    run.add_argument("file")
+    run.set_defaults(func=_run)
+
+    eval_parser = sub.add_parser("eval", help="parse, evaluate, and print canonical art JSON")
+    eval_parser.add_argument("file")
+    eval_parser.set_defaults(func=_eval)
 
     return parser
 

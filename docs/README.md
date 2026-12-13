@@ -11,6 +11,7 @@ This directory contains the prerequisite documents for executing the three Glyph
 - [`IMPLEMENTATION_CHECKLIST.md`](IMPLEMENTATION_CHECKLIST.md) — environment, assets, fixtures, milestones, test strategy, and definition of done.
 - [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md) — decisions needed before or during implementation.
 - [`M0_FOUNDATIONS.md`](M0_FOUNDATIONS.md) — implemented M0 foundations, canonical decisions, fixtures, and verification.
+- [`M1_LANGUAGE_SLICE.md`](M1_LANGUAGE_SLICE.md) — implemented parser, rasterizer, composition API, renderer, and limitations.
 
 ## How to use this package
 
