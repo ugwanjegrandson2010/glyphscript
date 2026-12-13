@@ -1,0 +1,19 @@
+{
+  "format": "glyph-manifest",
+  "version": 1,
+  "source": {
+    "path": "examples/basic.gs",
+    "sha256": "0a1b4150437ee482d614c64105d163edf006444ce19263c86136adda43c46270"
+  },
+  "parameters": {
+    "width": 4,
+    "height": 3
+  },
+  "profile_sha256": "3c6fa022b2ed19f3a694d97e3cc70cb00d8d0e338d7933304e8adf8cc97f9083",
+  "calibration_sha256": "a7be2bafbd5051c731cd17a5e63c3edd2eaec041d04c3e9cfbc847fc079a47e0",
+  "output_sha256": "461c7adcd58125e77f2dbafc70b63b406d8232d8b3c54bd2e9af21f6bca7089c",
+  "tool": {
+    "name": "glyphscript",
+    "version": "0.0.0"
+  }
+}

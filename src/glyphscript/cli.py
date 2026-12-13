@@ -1,0 +1,107 @@
+"""Command-line interface for GlyphScript M0 foundations."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Optional, Sequence
+
+from .artifact import load_json, sha256_file
+from .canonical import canonical_json, sha256_canonical
+from .model import Art, Manifest, Profile
+
+
+def _validate_art(args: argparse.Namespace) -> int:
+    art = Art.from_dict(load_json(args.file))
+    digest = sha256_canonical(art.to_dict())
+    print(f"ok art {art.width}x{art.height} hash={digest}")
+    return 0
+
+
+def _validate_profile(args: argparse.Namespace) -> int:
+    profile = Profile.from_dict(load_json(args.file))
+    digest = sha256_canonical(profile.to_dict())
+    print(f"ok profile mode={profile.mode} hash={digest}")
+    return 0
+
+
+def _validate_manifest(args: argparse.Namespace) -> int:
+    manifest = Manifest.from_dict(load_json(args.file))
+    digest = sha256_canonical(manifest.to_dict())
+    print(f"ok manifest source={manifest.source_path} hash={digest}")
+    return 0
+
+
+def _canonical(args: argparse.Namespace) -> int:
+    print(canonical_json(load_json(args.file)))
+    return 0
+
+
+def _hash_file(args: argparse.Namespace) -> int:
+    print(sha256_file(args.file))
+    return 0
+
+
+def _hash_canonical(args: argparse.Namespace) -> int:
+    print(sha256_canonical(load_json(args.file)))
+    return 0
+
+
+def _demo() -> int:
+    from .model import Cell
+
+    art = Art.empty(6, 3, " ")
+    art = art.put(1, 1, Cell("#"))
+    art = art.put(2, 1, Cell("@"))
+    art = art.put(3, 1, Cell("#"))
+    print(canonical_json(art.to_dict()))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="glyph", description="GlyphScript foundations")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    validate_art = sub.add_parser("validate-art", help="validate an art JSON document")
+    validate_art.add_argument("file")
+    validate_art.set_defaults(func=_validate_art)
+
+    validate_profile = sub.add_parser("validate-profile", help="validate a profile JSON document")
+    validate_profile.add_argument("file")
+    validate_profile.set_defaults(func=_validate_profile)
+
+    validate_manifest = sub.add_parser("validate-manifest", help="validate a manifest JSON document")
+    validate_manifest.add_argument("file")
+    validate_manifest.set_defaults(func=_validate_manifest)
+
+    canonical = sub.add_parser("canonical", help="print canonical JSON for a JSON file")
+    canonical.add_argument("file")
+    canonical.set_defaults(func=_canonical)
+
+    hash_file = sub.add_parser("hash-file", help="hash raw file bytes")
+    hash_file.add_argument("file")
+    hash_file.set_defaults(func=_hash_file)
+
+    hash_canonical = sub.add_parser("hash-canonical", help="hash the canonical form of a JSON file")
+    hash_canonical.add_argument("file")
+    hash_canonical.set_defaults(func=_hash_canonical)
+
+    demo = sub.add_parser("demo", help="print a small canonical art document")
+    demo.set_defaults(func=lambda args: _demo())
+
+    return parser
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return int(args.func(args))
+    except (ValueError, KeyError, OSError) as exc:
+        print(f"glyph: error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

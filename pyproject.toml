@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glyphscript"
+version = "0.0.0"
+description = "A first-class DSL for ASCII art"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]

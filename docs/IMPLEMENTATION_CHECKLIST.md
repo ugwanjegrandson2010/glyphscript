@@ -57,12 +57,12 @@ glyphscript/
 
 ### M0: Foundations
 
-- [ ] Canonical art/profile/manifest schemas documented and implemented.
-- [ ] Deterministic hashing and canonical serialization verified.
-- [ ] Fixture set created.
-- [ ] Repository layout and test conventions established.
+- [x] Canonical art/profile/manifest schemas documented and implemented.
+- [x] Deterministic hashing and canonical serialization verified.
+- [x] Fixture set created.
+- [x] Repository layout and test conventions established.
 
-Exit: same semantic value hashes the same across runs; fixtures cover ASCII, ANSI, Unicode width, and errors.
+Exit: same semantic value hashes the same across runs; fixtures cover ASCII, ANSI, Unicode width, and errors. M0 is implemented with 38 tests; see `docs/M0_FOUNDATIONS.md`.
 
 ### M1: Language slice
 

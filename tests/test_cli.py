@@ -1,0 +1,64 @@
+import contextlib
+import io
+import tempfile
+import unittest
+from pathlib import Path
+
+from glyphscript.cli import main
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+class CliTests(unittest.TestCase):
+    def run_cli(self, argv):
+        out = io.StringIO()
+        err = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_validate_art(self):
+        code, out, err = self.run_cli(["validate-art", str(FIXTURES / "art_basic.json")])
+        self.assertEqual(code, 0)
+        self.assertIn("ok art 4x3", out)
+        self.assertEqual(err, "")
+
+    def test_validate_profile(self):
+        code, out, _ = self.run_cli(["validate-profile", str(FIXTURES / "profile_ascii.json")])
+        self.assertEqual(code, 0)
+        self.assertIn("ok profile mode=ascii", out)
+
+    def test_validate_manifest(self):
+        code, out, _ = self.run_cli(["validate-manifest", str(FIXTURES / "manifest_min.json")])
+        self.assertEqual(code, 0)
+        self.assertIn("ok manifest source=examples/basic.gs", out)
+
+    def test_canonical(self):
+        code, out, _ = self.run_cli(["canonical", str(FIXTURES / "art_basic.json")])
+        self.assertEqual(code, 0)
+        self.assertIn('"format":"glyph-art"', out)
+
+    def test_hash_commands(self):
+        code, raw_hash, _ = self.run_cli(["hash-file", str(FIXTURES / "art_basic.json")])
+        self.assertEqual(code, 0)
+        self.assertEqual(len(raw_hash.strip()), 64)
+        code, canonical_hash, _ = self.run_cli(["hash-canonical", str(FIXTURES / "art_basic.json")])
+        self.assertEqual(code, 0)
+        self.assertNotEqual(raw_hash.strip(), canonical_hash.strip())
+
+    def test_demo(self):
+        code, out, _ = self.run_cli(["demo"])
+        self.assertEqual(code, 0)
+        self.assertIn('"format":"glyph-art"', out)
+
+    def test_invalid_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.json"
+            bad.write_text('{"format":"wrong"}', encoding="utf-8")
+            code, _, err = self.run_cli(["validate-art", str(bad)])
+            self.assertEqual(code, 2)
+            self.assertIn("error", err)
+
+
+if __name__ == "__main__":
+    unittest.main()

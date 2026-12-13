@@ -10,6 +10,7 @@ This directory contains the prerequisite documents for executing the three Glyph
 - [`RENDERING_SPEC.md`](RENDERING_SPEC.md) — cell model, profiles, glyph calibration, color/Unicode fallbacks, diff rendering, animation, and tests.
 - [`IMPLEMENTATION_CHECKLIST.md`](IMPLEMENTATION_CHECKLIST.md) — environment, assets, fixtures, milestones, test strategy, and definition of done.
 - [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md) — decisions needed before or during implementation.
+- [`M0_FOUNDATIONS.md`](M0_FOUNDATIONS.md) — implemented M0 foundations, canonical decisions, fixtures, and verification.
 
 ## How to use this package
 

@@ -14,11 +14,29 @@ The paper also includes an evaluation plan covering formal property tests, bench
 
 ## Status
 
-This is a design research paper and evaluation agenda, not a completed empirical study or a production implementation. The design claims are proposals; the evaluation plan specifies how they would be tested. Execution prerequisite documents are in `docs/`; implementation has not started.
+This is a design research paper and evaluation agenda, not a completed empirical study or a production implementation. The design claims are proposals; the evaluation plan specifies how they would be tested. M0 foundations are implemented; M1 implementation has not started. Prerequisite documents are in `docs/`.
 
 ## Verification
 
 The paper's citation ledger contains 43 sources. Strict citation verification passes: all cited IDs resolve, and the generated Sources block matches the ledger.
+
+## Quick start
+
+Run the M0 test suite:
+
+```
+make test
+```
+
+Validate a fixture:
+
+```
+PYTHONPATH=src python3 -m glyphscript validate-art tests/fixtures/art_basic.json
+PYTHONPATH=src python3 -m glyphscript validate-profile tests/fixtures/profile_ascii.json
+PYTHONPATH=src python3 -m glyphscript validate-manifest tests/fixtures/manifest_min.json
+```
+
+See [`docs/M0_FOUNDATIONS.md`](docs/M0_FOUNDATIONS.md) for the implemented foundations and decisions.
 
 ## Execution prerequisites
 
@@ -28,6 +46,7 @@ The paper's citation ledger contains 43 sources. Strict citation verification pa
 - [`docs/RENDERING_SPEC.md`](docs/RENDERING_SPEC.md) — cell model, profiles, calibration, fallbacks, diff rendering, and animation.
 - [`docs/IMPLEMENTATION_CHECKLIST.md`](docs/IMPLEMENTATION_CHECKLIST.md) — environment, fixtures, milestones, test strategy, and definition of done.
 - [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) — decisions needed before or during implementation.
+- [`docs/M0_FOUNDATIONS.md`](docs/M0_FOUNDATIONS.md) — implemented M0 foundations, canonical decisions, fixtures, and verification.
 - [`docs/README.md`](docs/README.md) — index for the prerequisite package.
 
 ## Contents
