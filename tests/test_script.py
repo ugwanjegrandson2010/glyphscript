@@ -195,6 +195,17 @@ class ScriptCliTests(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertIn("error", err)
 
+    def test_demo_example(self):
+        example = Path(__file__).parents[1] / "examples" / "demo.gs"
+        code, out, err = self.run_cli(["script", str(example)])
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        lines = out.splitlines()
+        self.assertEqual(len(lines), 24)
+        self.assertTrue(all(len(line) == 48 for line in lines))
+        self.assertIn("#", out)
+        self.assertIn("O", out)
+
 
 if __name__ == "__main__":
     unittest.main()
