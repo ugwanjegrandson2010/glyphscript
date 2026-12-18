@@ -43,28 +43,36 @@ v0.1 may add composition operations on named layers and a limited `let`/`use` fo
 A source file is a sequence of declarations and a final render. Coordinates are cells, with the origin at the top-left and y increasing downward.
 
 ```text
-canvas 24x8
-background fill " "
-layer rect x=2 y=2 w=8 h=4 fill "#"
-layer circle cx=18 cy=4 r=3 fill "@"
-layer text s="HI" x=18 y=4 font="3x5"
-render ascii art
+canvas 24 8
+background " "
+rect 2 2 8 4 "#"
+circle 18 4 3 "@"
+text "HI" 16 1 "3x5"
+render ascii
 ```
 
 ### Grammar sketch
 
 ```ebnf
-program     := canvas, layer*, render?
-canvas      := "canvas" INT "x" INT
-layer       := background | rect | circle | text
-background  := "background" "fill" STRING
-rect        := "rect" "x=" INT "y=" INT "w=" INT "h=" INT ("fill" STRING)?
-circle      := "circle" "cx=" INT "cy=" INT "r=" INT ("fill" STRING)?
-text        := "text" "s=" STRING "x=" INT "y=" INT ("font" STRING)?
-render      := "render" ("ascii" | "ansi") "art"
+program     := canvas, background?, shape*, render?
+canvas      := "canvas" INT INT
+background  := "background" STRING
+rect        := "rect" INT INT INT INT STRING?
+circle      := "circle" INT INT INT STRING?
+text        := "text" STRING INT INT [STRING]
+render      := "render" ("ascii" | "ansi") [NAME]
 ```
 
-Named fields are used in v0 to reduce ambiguity. The paper's positional sketch is a surface variant, not the canonical prototype grammar.
+Coordinates are positional: `rect x y width height`, `circle cx cy radius`,
+and `text text x y [font]`. The optional final value on `rect`/`circle` is the
+fill glyph (default `#`). The optional font on `text` defaults to `3x5`.
+Comments run to the end of the line (`//`) or fill a line when they start with
+`#`.
+
+The M1 parser additionally accepts the older named `layer` dialect
+(`layer rect x=.. y=.. w=.. h=.. fill="C"`), which `glyph run` and
+`glyph render` consume; the script language (`glyph script`) uses the
+positional form above.
 
 ### Semantics
 
@@ -100,12 +108,26 @@ Nodes should carry source locations. Evaluation should return a `Scene` (ordered
 Named references allow art as a first-class value:
 
 ```text
-let base = canvas 24x8
-let base_layer = rect x=2 y=2 w=8 h=4 fill "#"
-...
+scene base 24 8
+  background " "
+  rect 2 2 8 4 "#"
+end
+
+scene accent 8 8
+  background " "
+  circle 4 4 3 "@"
+end
+
+let combined = overlay base accent 8 0
+let tiled = tile combined 2 1
+let cropped = crop tiled 0 0 12 8
+let padded = pad cropped 32 12 "."
+
+render ascii padded
 ```
 
-Exact v0.1 syntax is open. The required semantics are:
+The implementation supports `overlay base top x y`, `tile art columns rows`,
+`crop art x y width height`, and `pad art width height [fill]`. The required semantics are:
 
 - A named value can be a scene, an art grid, or a layer.
 - `overlay`, `tile`, `crop`, and `pad` take a source and optional anchor/size.

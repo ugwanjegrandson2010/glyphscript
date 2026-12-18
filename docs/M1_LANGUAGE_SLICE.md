@@ -2,6 +2,13 @@
 
 Status: M1 language slice is implemented. This is a working subset of the v0 syntax, not the full language.
 
+Scope note: this document describes the M1 scene-document dialect consumed by
+`glyph run` and `glyph render` (`canvas 24x8`, `layer rect ...`). The script
+language used by `.gs` examples and `glyph script` is positional and is
+specified in `LANGUAGE_SPEC.md` and the README. The two dialects are
+intentionally separate; `examples/m1_basic.gs` is the M1 example and
+`examples/basic.gs` is the script example.
+
 Companion: `LANGUAGE_SPEC.md`, `EXECUTION_PLAN.md`.
 
 ## 1. Implemented surface
@@ -54,15 +61,15 @@ These are API operations, not v0 syntax yet.
 ## 4. CLI
 
 ```
-PYTHONPATH=src python3 -m glyphscript run examples/basic.gs
-PYTHONPATH=src python3 -m glyphscript eval examples/basic.gs
+PYTHONPATH=src python3 -m glyphscript run examples/m1_basic.gs
+PYTHONPATH=src python3 -m glyphscript eval examples/m1_basic.gs
 ```
 
 `run` prints the rendered art; `eval` prints the canonical art JSON.
 
 ## 5. Tests
 
-The M1 slice is covered by parser, engine, ops, render, and CLI tests. The full suite currently passes 66 tests.
+The M1 slice is covered by parser, engine, ops, render, and CLI tests. The full suite currently passes 123 tests.
 
 ```
 make test

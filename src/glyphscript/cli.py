@@ -98,7 +98,8 @@ def _render_art(args: argparse.Namespace) -> int:
 
 def _script_run(args: argparse.Namespace) -> int:
     script = parse_script_file(args.file)
-    print(render_script(script))
+    profile = Profile.from_dict(load_json(args.profile)) if args.profile else None
+    print(render_script(script, ambiguous_width=args.ambiguous_width, profile=profile))
     return 0
 
 
@@ -162,6 +163,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     script_run = sub.add_parser("script", help="parse, evaluate, and render a script")
     script_run.add_argument("file")
+    script_run.add_argument("--profile", help="JSON rendering profile")
+    script_run.add_argument("--ambiguous-width", type=int, default=1)
     script_run.set_defaults(func=_script_run)
 
     script_eval = sub.add_parser("script-eval", help="evaluate a script and print canonical art JSON")

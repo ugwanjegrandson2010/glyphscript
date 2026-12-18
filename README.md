@@ -36,9 +36,15 @@ Validate a fixture:
 PYTHONPATH=src python3 -m glyphscript validate-art tests/fixtures/art_basic.json
 PYTHONPATH=src python3 -m glyphscript validate-profile tests/fixtures/profile_ascii.json
 PYTHONPATH=src python3 -m glyphscript validate-manifest tests/fixtures/manifest_min.json
-PYTHONPATH=src python3 -m glyphscript run examples/basic.gs
-PYTHONPATH=src python3 -m glyphscript render examples/basic.gs --profile tests/fixtures/profile_ansi16.json
+PYTHONPATH=src python3 -m glyphscript script examples/basic.gs
+PYTHONPATH=src python3 -m glyphscript script examples/basic.gs --profile tests/fixtures/profile_ansi16.json
+PYTHONPATH=src python3 -m glyphscript script examples/demo.gs
 ```
+
+`glyph run` and `glyph render` parse the older M1 scene-document dialect
+(`canvas 24x8`, `layer rect x=.. y=.. ...`); `.gs` examples use the script
+language (`glyph script`), which is the surface described below.
+
 
 ## Scripts: one file, no intermediate language
 
@@ -60,6 +66,7 @@ Run it:
 
 ```
 PYTHONPATH=src python3 -m glyphscript script examples/demo.gs
+PYTHONPATH=src python3 -m glyphscript script examples/basic.gs --profile tests/fixtures/profile_ansi16.json
 ```
 
 For reusable artwork, name scenes and compose them:

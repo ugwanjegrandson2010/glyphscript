@@ -467,7 +467,9 @@ def render_script(
     script: Program,
     env: dict[str, Art] | None = None,
     ambiguous_width: int = 1,
+    profile: Profile | None = None,
 ) -> str:
     art = artwork(script, env)
-    profile = Profile(mode="ansi", color="16") if script.render.mode == "ansi" else Profile(mode="ascii")
+    if profile is None:
+        profile = Profile(mode="ansi", color="16") if script.render.mode == "ansi" else Profile(mode="ascii")
     return render(art, profile, ambiguous_width)

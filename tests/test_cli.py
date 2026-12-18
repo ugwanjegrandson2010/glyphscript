@@ -8,7 +8,7 @@ from pathlib import Path
 from glyphscript.cli import main
 
 FIXTURES = Path(__file__).parent / "fixtures"
-EXAMPLE = Path(__file__).parents[1] / "examples" / "basic.gs"
+EXAMPLE = Path(__file__).parents[1] / "examples" / "m1_basic.gs"
 ANSI_PROFILE = FIXTURES / "profile_ansi16.json"
 UNICODE_PROFILE = FIXTURES / "profile_unicode.json"
 
