@@ -42,40 +42,53 @@ PYTHONPATH=src python3 -m glyphscript render examples/basic.gs --profile tests/f
 
 ## Scripts: one file, no intermediate language
 
-A `.gs` script is a single source file that builds named art values and renders one of them. There is no intermediate representation to compile or assemble — the script is the program.
+A `.gs` file is a program. The simple form is one scene with positional shapes:
 
-```text
-let base = scene
-  canvas 24x8
-  background fill " "
-  layer rect x=2 y=2 w=8 h=4 fill="#"
-  layer text s="HI" x=16 y=1 font="3x5"
+    // demo.gs
+    canvas 48 24
+    background " "
+    rect 0 0 48 1 "*"
+    circle 24 7 7 "#"
+    text "GLYPHSCRIPT" 3 18 "3x5"
+    render ascii
+
+Arguments are positional: `rect x y width height`, `circle cx cy radius`,
+`text text x y [font]`. The optional last value on `rect`/`circle` is the fill
+glyph (default `#`). Comments start with `//`, or with `#` at the start of a line.
+
+Run it:
+
+```
+PYTHONPATH=src python3 -m glyphscript script examples/demo.gs
+```
+
+For reusable artwork, name scenes and compose them:
+
+```
+scene base 24 8
+  background " "
+  rect 2 2 8 4 "#"
 end
 
-let accent = scene
-  canvas 8x8
-  background fill " "
-  layer circle cx=4 cy=4 r=3 fill="@"
+scene accent 8 8
+  background " "
+  circle 4 4 3 "@"
 end
 
 let combined = overlay base accent 8 0
 let tiled = tile combined 2 1
 let cropped = crop tiled 0 0 12 8
-let padded = pad cropped 32 12 "."
 
-render padded ascii art
+render ascii cropped
 ```
 
-Run it or evaluate it to canonical art JSON:
+Composition operations: `overlay base top x y`, `tile art columns rows`,
+`crop art x y width height`, and `pad art width height [fill]` (fill defaults
+to a space). `render ascii|ansi [target]` chooses the output; with no target
+it renders the implicit scene or the last `let`.
 
-```
-PYTHONPATH=src python3 -m glyphscript script examples/composition.gs
-PYTHONPATH=src python3 -m glyphscript script-eval examples/composition.gs
-```
-
-Composition operations: `overlay base top x y`, `tile art columns rows`, `crop art x y width height`, and `pad art width height [fill]` (fill defaults to a space). Scenes use the M1 layer syntax (`canvas`, `background`, `layer rect|circle|text`). The `render` line chooses `ascii` or `ansi`.
-
-See [`docs/M0_FOUNDATIONS.md`](docs/M0_FOUNDATIONS.md), [`docs/M1_LANGUAGE_SLICE.md`](docs/M1_LANGUAGE_SLICE.md), and [`docs/M2_CRAFT_SLICE.md`](docs/M2_CRAFT_SLICE.md) for the implemented foundations, language slice, and craft slice.
+Examples: [`examples/demo.gs`](examples/demo.gs) (single scene) and
+[`examples/composition.gs`](examples/composition.gs) (named scenes plus composition).
 
 ## Execution prerequisites
 

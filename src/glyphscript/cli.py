@@ -14,7 +14,7 @@ from .model import Art, Manifest, Profile
 from .parser import parse_file
 from .render import render_ascii, render as render_art
 from .script import (
-    evaluate_script,
+    artwork,
     parse_script_file,
     render_script,
 )
@@ -104,7 +104,7 @@ def _script_run(args: argparse.Namespace) -> int:
 
 def _script_eval(args: argparse.Namespace) -> int:
     script = parse_script_file(args.file)
-    art = evaluate_script(script)[script.render.name]
+    art = artwork(script)
     print(canonical_json(art.to_dict()))
     return 0
 

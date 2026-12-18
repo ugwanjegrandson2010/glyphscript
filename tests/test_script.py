@@ -13,117 +13,132 @@ def render(source: str) -> str:
     return render_script(parse_script(source))
 
 
-def art(source: str):
-    from glyphscript.script import evaluate_script
+SIMPLE = """canvas 12 10
+background " "
+rect 1 1 4 2 "#"
+circle 9 4 2 "O"
+text "HI" 1 6 "3x5"
+render ascii
+"""
 
-    return evaluate_script(parse_script(source))
-
-
-SCRIPT_TESTS = {
-    "two_scenes": """let base = scene
-  canvas 8x4
-  background fill " "
-  layer rect x=0 y=0 w=4 h=4 fill="#"
+COMPOSITION = """scene base 24 8
+  background " "
+  rect 2 2 8 4 "#"
 end
 
-let accent = scene
-  canvas 4x4
-  background fill " "
-  layer rect x=0 y=0 w=2 h=4 fill="@"
+scene accent 8 8
+  background " "
+  circle 4 4 3 "@"
 end
 
-let combined = overlay base accent 4 0
-render combined ascii art
-""",
-    "pad_default_fill": """let base = scene
-  canvas 2x2
-  background fill " "
-  layer rect x=0 y=0 w=1 h=1 fill="#"
+let combined = overlay base accent 8 0
+let tiled = tile combined 2 1
+let cropped = crop tiled 0 0 12 8
+let padded = pad cropped 32 12 "."
+
+render ascii padded
+"""
+
+PAD_DEFAULT = """scene base 2 2
+  background " "
+  rect 0 0 1 1 "#"
 end
 
 let padded = pad base 4 4
-render padded ascii art
-""",
-    "pad_custom_fill": """let base = scene
-  canvas 2x2
-  background fill " "
-  layer rect x=0 y=0 w=1 h=1 fill="#"
+render ascii padded
+"""
+
+PAD_CUSTOM = """scene base 2 2
+  background " "
+  rect 0 0 1 1 "#"
 end
 
 let padded = pad base 4 4 "."
-render padded ascii art
-""",
-    "overlay_order": """let base = scene
-  canvas 4x4
-  background fill " "
-  layer rect x=0 y=0 w=1 h=1 fill="#"
+render ascii padded
+"""
+
+OVERLAY_ORDER = """scene base 4 4
+  background " "
+  rect 0 0 1 1 "#"
 end
 
-let top = scene
-  canvas 1x1
-  background fill " "
-  layer rect x=0 y=0 w=1 h=1 fill="@"
+scene top 1 1
+  background " "
+  rect 0 0 1 1 "@"
 end
 
 let combined = overlay base top 0 0
-render combined ascii art
-""",
-    "tile_repeats": """let base = scene
-  canvas 2x1
-  background fill " "
-  layer rect x=0 y=0 w=2 h=1 fill="#"
+render ascii combined
+"""
+
+TILE_REPEATS = """scene base 2 1
+  background " "
+  rect 0 0 2 1 "#"
 end
 
 let tiled = tile base 2 1
-render tiled ascii art
-""",
-    "crop": """let base = scene
-  canvas 4x4
-  background fill " "
-  layer rect x=1 y=1 w=1 h=1 fill="#"
+render ascii tiled
+"""
+
+CROP = """scene base 4 4
+  background " "
+  rect 1 1 1 1 "#"
 end
 
 let cropped = crop base 1 1 2 2
-render cropped ascii art
-""",
-}
+render ascii cropped
+"""
 
 
 class ScriptParseTests(unittest.TestCase):
-    def test_scene_block_does_not_consume_next_statement(self):
-        script = parse_script(SCRIPT_TESTS["two_scenes"])
-        self.assertEqual([let.name for let in script.lets], ["base", "accent", "combined"])
-        self.assertEqual(script.render.name, "combined")
+    def test_simple_scene_renders(self):
+        out = render(SIMPLE)
+        lines = out.splitlines()
+        self.assertEqual(len(lines), 10)
+        self.assertTrue(all(len(line) == 12 for line in lines))
+        self.assertIn("#", out)
+        self.assertIn("O", out)
+        self.assertIn("###", out)
 
-    def test_two_scenes_render_both_contents(self):
-        out = render(SCRIPT_TESTS["two_scenes"])
+    def test_comments(self):
+        source = "// leading comment\ncanvas 4 4\n# full line comment\nbackground \" \"\nrect 0 0 2 2 \"#\" // trailing comment\nrender ascii\n"
+        out = render(source)
         self.assertEqual(len(out.splitlines()), 4)
+        self.assertEqual(out.splitlines()[0], "##  ")
+
+    def test_scene_and_let_structure(self):
+        script = parse_script(COMPOSITION)
+        self.assertIsNone(script.implicit)
+        self.assertEqual([scene.name for scene in script.scenes], ["base", "accent"])
+        self.assertEqual([let.name for let in script.lets], ["combined", "tiled", "cropped", "padded"])
+        self.assertEqual(script.render.mode, "ascii")
+        self.assertEqual(script.render.target, "padded")
+
+    def test_composition_dimensions_and_contents(self):
+        out = render(COMPOSITION)
+        lines = out.splitlines()
+        self.assertEqual(len(lines), 12)
+        self.assertTrue(all(len(line) == 32 for line in lines))
         self.assertIn("#", out)
         self.assertIn("@", out)
 
     def test_pad_defaults_to_space(self):
-        out = render(SCRIPT_TESTS["pad_default_fill"])
-        self.assertEqual(len(out.splitlines()), 4)
-        self.assertEqual(len(out.splitlines()[0]), 4)
-        self.assertEqual(out.splitlines()[0], "#   ")
-        self.assertEqual(out.splitlines()[1], "    ")
-        self.assertEqual(out.splitlines()[3], "    ")
+        out = render(PAD_DEFAULT)
+        self.assertEqual(out.splitlines(), ["#   ", "    ", "    ", "    "])
 
     def test_pad_custom_fill(self):
-        out = render(SCRIPT_TESTS["pad_custom_fill"])
-        self.assertEqual(out.splitlines()[0], "# ..")
-        self.assertEqual(out.splitlines()[2], "....")
+        out = render(PAD_CUSTOM)
+        self.assertEqual(out.splitlines(), ["# ..", "  ..", "....", "...."])
 
     def test_overlay_top_wins(self):
-        out = render(SCRIPT_TESTS["overlay_order"])
-        self.assertEqual(out[0][0], "@")
+        out = render(OVERLAY_ORDER)
+        self.assertEqual(out.splitlines()[0][0], "@")
 
     def test_tile_repeats(self):
-        out = render(SCRIPT_TESTS["tile_repeats"])
-        self.assertEqual(out, "####")
+        self.assertEqual(render(TILE_REPEATS), "####")
 
     def test_crop_dimensions_and_contents(self):
-        out = render(SCRIPT_TESTS["crop"])
+        out = render(CROP)
         self.assertEqual(len(out.splitlines()), 2)
         self.assertEqual(len(out.splitlines()[0]), 2)
         self.assertIn("#", out)
@@ -132,34 +147,56 @@ class ScriptParseTests(unittest.TestCase):
 class ScriptErrorTests(unittest.TestCase):
     def test_unknown_variable(self):
         with self.assertRaises(ScriptError):
-            render("let a = overlay missing base 0 0\nrender a ascii art\n")
+            render(
+                "scene base 4 4\n  background \" \"\n  rect 0 0 1 1 \"#\"\nend\n"
+                "let a = overlay missing base 0 0\nrender ascii a\n"
+            )
 
     def test_missing_render(self):
         with self.assertRaises(ScriptError):
-            parse_script("let a = scene\n  canvas 2x2\nend\n")
+            parse_script("canvas 2 2\n")
 
     def test_multiple_renders(self):
         with self.assertRaises(ScriptError):
-            parse_script(
-                "let a = scene\n  canvas 2x2\nend\nrender a ascii art\nrender a ansi art\n"
-            )
+            parse_script("canvas 2 2\nrender ascii\nrender ansi\n")
 
     def test_unknown_composition_op(self):
         with self.assertRaises(ScriptError):
-            parse_script("let a = flip base\nrender a ascii art\n")
+            render(
+                "scene base 4 4\n  background \" \"\n  rect 0 0 1 1 \"#\"\nend\n"
+                "let a = flip base\nrender ascii a\n"
+            )
 
     def test_bad_pad_arity(self):
         with self.assertRaises(ScriptError):
-            parse_script("let a = pad base 4\nrender a ascii art\n")
+            render(
+                "scene base 4 4\n  background \" \"\n  rect 0 0 1 1 \"#\"\nend\n"
+                "let a = pad base 4\nrender ascii a\n"
+            )
 
     def test_unclosed_scene(self):
         with self.assertRaises(ScriptError):
-            parse_script("let a = scene\n  canvas 2x2\n")
+            parse_script("scene base 2 2\n  background \" \"\n")
 
-    def test_unknown_variable_after_scene(self):
-        # Regression: a scene block must not swallow the next line.
+    def test_shape_before_canvas(self):
         with self.assertRaises(ScriptError):
-            render("let a = scene\n  canvas 2x2\nend\nrender missing ascii art\n")
+            parse_script('rect 0 0 1 1 "#"\nrender ascii\n')
+
+    def test_background_before_canvas(self):
+        with self.assertRaises(ScriptError):
+            parse_script('background "."\nrender ascii\n')
+
+    def test_invalid_canvas(self):
+        with self.assertRaises(ScriptError):
+            parse_script("canvas 0 2\nrender ascii\n")
+
+    def test_unknown_render_target(self):
+        with self.assertRaises(ScriptError):
+            render("canvas 2 2\nrender ascii missing\n")
+
+    def test_missing_canvas_or_scene(self):
+        with self.assertRaises(ScriptError):
+            parse_script("render ascii\n")
 
 
 class ScriptCliTests(unittest.TestCase):
@@ -175,7 +212,9 @@ class ScriptCliTests(unittest.TestCase):
         code, out, err = self.run_cli(["script", str(example)])
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
-        self.assertEqual(len(out.splitlines()), 12)
+        lines = out.splitlines()
+        self.assertEqual(len(lines), 8)
+        self.assertTrue(all(len(line) == 12 for line in lines))
         self.assertIn("#", out)
         self.assertIn("@", out)
 
@@ -185,12 +224,12 @@ class ScriptCliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         value = json.loads(out)
         self.assertEqual(value["format"], "glyph-art")
-        self.assertEqual((value["width"], value["height"]), (32, 12))
+        self.assertEqual((value["width"], value["height"]), (12, 8))
 
     def test_script_command_invalid(self):
         with tempfile.TemporaryDirectory() as tmp:
             bad = Path(tmp) / "bad.gs"
-            bad.write_text("render missing ascii art\n", encoding="utf-8")
+            bad.write_text('rect 0 0 1 1 "#"\nrender ascii\n', encoding="utf-8")
             code, _, err = self.run_cli(["script", str(bad)])
             self.assertEqual(code, 2)
             self.assertIn("error", err)
