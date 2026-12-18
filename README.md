@@ -14,11 +14,13 @@ The paper also includes an evaluation plan covering formal property tests, bench
 
 ## Status
 
-This is a design research paper and evaluation agenda, not a completed empirical study or a production implementation. The design claims are proposals; the evaluation plan specifies how they would be tested. M0 foundations, the M1 language slice, and the M2 craft slice are implemented; M3 has not started. Prerequisite documents are in `docs/`.
+This is a design research paper and evaluation agenda, not a completed empirical study or a production implementation. The design claims are proposals; the evaluation plan specifies how they would be tested. M0 foundations, the M1 language slice, and the M2 craft slice are implemented; the script surface (named scenes plus composition) is implemented and covered by tests; M3 has not started. Prerequisite documents are in `docs/`.
 
 ## Verification
 
 The paper's citation ledger contains 43 sources. Strict citation verification passes: all cited IDs resolve, and the generated Sources block matches the ledger.
+
+The test suite passes: 110 tests (`make test`).
 
 ## Quick start
 
@@ -37,6 +39,41 @@ PYTHONPATH=src python3 -m glyphscript validate-manifest tests/fixtures/manifest_
 PYTHONPATH=src python3 -m glyphscript run examples/basic.gs
 PYTHONPATH=src python3 -m glyphscript render examples/basic.gs --profile tests/fixtures/profile_ansi16.json
 ```
+
+## Scripts: one file, no intermediate language
+
+A `.gs` script is a single source file that builds named art values and renders one of them. There is no intermediate representation to compile or assemble — the script is the program.
+
+```text
+let base = scene
+  canvas 24x8
+  background fill " "
+  layer rect x=2 y=2 w=8 h=4 fill="#"
+  layer text s="HI" x=16 y=1 font="3x5"
+end
+
+let accent = scene
+  canvas 8x8
+  background fill " "
+  layer circle cx=4 cy=4 r=3 fill="@"
+end
+
+let combined = overlay base accent 8 0
+let tiled = tile combined 2 1
+let cropped = crop tiled 0 0 12 8
+let padded = pad cropped 32 12 "."
+
+render padded ascii art
+```
+
+Run it or evaluate it to canonical art JSON:
+
+```
+PYTHONPATH=src python3 -m glyphscript script examples/composition.gs
+PYTHONPATH=src python3 -m glyphscript script-eval examples/composition.gs
+```
+
+Composition operations: `overlay base top x y`, `tile art columns rows`, `crop art x y width height`, and `pad art width height [fill]` (fill defaults to a space). Scenes use the M1 layer syntax (`canvas`, `background`, `layer rect|circle|text`). The `render` line chooses `ascii` or `ansi`.
 
 See [`docs/M0_FOUNDATIONS.md`](docs/M0_FOUNDATIONS.md), [`docs/M1_LANGUAGE_SLICE.md`](docs/M1_LANGUAGE_SLICE.md), and [`docs/M2_CRAFT_SLICE.md`](docs/M2_CRAFT_SLICE.md) for the implemented foundations, language slice, and craft slice.
 

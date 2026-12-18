@@ -13,6 +13,11 @@ from .engine import evaluate
 from .model import Art, Manifest, Profile
 from .parser import parse_file
 from .render import render_ascii, render as render_art
+from .script import (
+    evaluate_script,
+    parse_script_file,
+    render_script,
+)
 
 
 def _validate_art(args: argparse.Namespace) -> int:
@@ -91,6 +96,19 @@ def _render_art(args: argparse.Namespace) -> int:
     return 0
 
 
+def _script_run(args: argparse.Namespace) -> int:
+    script = parse_script_file(args.file)
+    print(render_script(script))
+    return 0
+
+
+def _script_eval(args: argparse.Namespace) -> int:
+    script = parse_script_file(args.file)
+    art = evaluate_script(script)[script.render.name]
+    print(canonical_json(art.to_dict()))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="glyph", description="GlyphScript foundations")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -141,6 +159,14 @@ def build_parser() -> argparse.ArgumentParser:
     render_art_parser.add_argument("--profile", help="JSON rendering profile")
     render_art_parser.add_argument("--ambiguous-width", type=int, default=1)
     render_art_parser.set_defaults(func=_render_art)
+
+    script_run = sub.add_parser("script", help="parse, evaluate, and render a script")
+    script_run.add_argument("file")
+    script_run.set_defaults(func=_script_run)
+
+    script_eval = sub.add_parser("script-eval", help="evaluate a script and print canonical art JSON")
+    script_eval.add_argument("file")
+    script_eval.set_defaults(func=_script_eval)
 
     return parser
 
