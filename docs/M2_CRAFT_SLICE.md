@@ -15,8 +15,8 @@ Companion: `RENDERING_SPEC.md`, `EXECUTION_PLAN.md`.
 The CLI can render a scene with a profile:
 
 ```
-PYTHONPATH=src python3 -m glyphscript render examples/basic.gs --profile tests/fixtures/profile_ansi16.json
-PYTHONPATH=src python3 -m glyphscript render examples/basic.gs --profile tests/fixtures/profile_unicode.json
+PYTHONPATH=src python3 -m glyphscript script examples/basic.gs --profile tests/fixtures/profile_ansi16.json
+PYTHONPATH=src python3 -m glyphscript script examples/basic.gs --profile tests/fixtures/profile_unicode.json
 ```
 
 It can also render an art JSON document directly:

@@ -69,7 +69,7 @@ PYTHONPATH=src python3 -m glyphscript eval examples/m1_basic.gs
 
 ## 5. Tests
 
-The M1 slice is covered by parser, engine, ops, render, and CLI tests. The full suite currently passes 123 tests.
+The M1 slice is covered by parser, engine, ops, render, and CLI tests. The full suite currently passes 136 tests.
 
 ```
 make test
