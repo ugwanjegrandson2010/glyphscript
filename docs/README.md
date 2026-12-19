@@ -13,6 +13,7 @@ This directory contains the prerequisite documents for executing the three Glyph
 - [`M0_FOUNDATIONS.md`](M0_FOUNDATIONS.md) — implemented M0 foundations, canonical decisions, fixtures, and verification.
 - [`M1_LANGUAGE_SLICE.md`](M1_LANGUAGE_SLICE.md) — implemented parser, rasterizer, composition API, renderer, and limitations.
 - [`M2_CRAFT_SLICE.md`](M2_CRAFT_SLICE.md) — implemented ANSI/Unicode profiles, width fallback, calibration hook, diff comparator, and animation model.
+- [`M3_PROVENANCE_SLICE.md`](M3_PROVENANCE_SLICE.md) — implemented content-addressed objects, commits/refs/index, rebuild/verify, branches/checkout, and CLI commands.
 
 ## How to use this package
 

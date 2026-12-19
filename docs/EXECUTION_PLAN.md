@@ -1,6 +1,6 @@
 # GlyphScript Execution Plan
 
-Status: M0 foundations, the M1 language slice, and the M2 craft slice are implemented; M3 (provenance object store/commit/rebuild) is next.
+Status: M0 foundations, the M1 language slice, the M2 craft slice, and the M3 provenance object store/commit/rebuild are implemented.
 
 Companion document: `../glyphscript_research_paper.md`.
 

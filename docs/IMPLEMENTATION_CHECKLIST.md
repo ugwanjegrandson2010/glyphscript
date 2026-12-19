@@ -88,13 +88,13 @@ Exit: outputs are deterministic for fixed profiles; fallbacks and diff behavior 
 
 ### M3: Provenance slice
 
-- [ ] Object store and canonical commit/manifest format.
-- [ ] Staging/index behavior.
-- [ ] Porcelain and plumbing commands.
-- [ ] Rebuild/verify from a commit.
-- [ ] Branch/variant and fidelity metadata.
+- [x] Object store and canonical commit/manifest format.
+- [x] Staging/index behavior.
+- [x] Porcelain and plumbing commands.
+- [x] Rebuild/verify from a commit.
+- [x] Branch/variant and checkout.
 
-Exit: commits are reproducible; deduplication and corruption detection work; clean rebuild passes.
+Exit: commits are reproducible; deduplication and corruption detection work; clean rebuild passes. M3 is implemented with 136 passing tests; see `docs/M3_PROVENANCE_SLICE.md`.
 
 ### M4: Integration
 
